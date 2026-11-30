@@ -7,7 +7,7 @@ description: The orchestrated workflow for code work - survey, decision question
 
 The main session owns judgment: the spec, every decision, the final gate, pushes, the PR or MR, and merges. Execution is delegated. The repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and its own workflow skill add the repo's commands, gates, and anti-patterns, and win where they differ from this skill.
 
-Skills named below come from the plugins this one installs: `karpathy-guidelines`, `ponytail`, `any-subagent`, and mattpocock-skills (`grilling`, `tdd`, `diagnosing-bugs`, `code-review`, `research`). Load a skill at its step and follow its steps; a skill named in a brief or read about in a summary is not loaded. A subagent's brief tells it which skill to load first, and its report confirms the load. An external agent cannot load skills: write the rules it needs into its spec.
+Skills named below come from the plugins this one installs: `karpathy-guidelines`, `ponytail`, `any-subagent`, and mattpocock-skills (`grilling`, `tdd`, `diagnosing-bugs`, `code-review`, `research`). Load a skill at its step and follow its steps; a skill named in a brief or read about in a summary is not loaded. A subagent's brief tells it which skill to load first, and its report confirms the load. An agent with no Skill tool (an external CLI, a harness that does not load plugins) reads the skill's `SKILL.md` and the files it links from their installed path as its first step and follows them; the brief gives the absolute path, and the report confirms the read.
 
 ## Steps
 
@@ -23,13 +23,13 @@ Done when you can state what exists, what is missing, and which decisions the us
 
 Load `karpathy-guidelines`: state your assumptions, lay out the interpretations, define success criteria. Load `grilling` for the design. When the design changes domain terms, use `grill-with-docs` instead; it is user-invoked, so ask the user to type it, and write the glossary changes in a docs worktree as terms resolve.
 
-Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
+Load `tdd` and propose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. The user confirms the seams before a spec names a test. Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
 
 Done when the user says to proceed. Their decision stands until they change it.
 
 ### 3. Spec
 
-You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision as an owner decision. Keep the spec out of the repo.
+You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at a confirmed seam, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision as an owner decision. Keep the spec out of the repo.
 
 Done when every task can be executed without a question back to you.
 
@@ -46,7 +46,7 @@ Work in a git worktree; the change lands through a PR/MR. Pick the implementer b
 The brief is self-contained: absolute worktree path, rule files to read, the spec section, gate commands, commit title, "no push, no PR/MR", and the report form (Summary, Changes, Verification, Notes, in the tracker's language), sent once as the final reply. It carries the coding rules:
 
 - Load `ponytail` while writing code: the smallest complete change, reuse before writing, every caller and test reached.
-- Load `tdd`: seams first, then vertical slices. The failing test is its own `test:` commit, then `feat:`, then `refactor:` when needed.
+- Load `tdd` and work by its philosophy: tests verify behaviour through public interfaces at the confirmed seams; no implementation-coupled test (mocked internals, private functions, side-channel checks, assertions on the shape of what the code builds) and no tautological one; vertical slices, one failing test and the least code that passes it. The failing test is its own `test:` commit, then `feat:`, then `refactor:` when needed. A task with no unit seam still gets a failing test at a confirmed seam; it is never skipped.
 - Composing files (index, main, factories) only import and wire. One concern per file. Files grouped by feature in sub-folders. The lowest layer that uses a thing owns it. Define once; delete what has no production caller.
 - Splitting a large file starts with tests for the new module, proving the public surface unchanged.
 - Comments: one line, present tense, only what the code cannot say. Docs: the current state only.
