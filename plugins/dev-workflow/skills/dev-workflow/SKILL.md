@@ -7,7 +7,7 @@ description: The orchestrated workflow for code work - survey, decision question
 
 The main session owns judgment: the spec, every decision, the final gate, pushes, the PR or MR, and merges. Execution is delegated. The repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and its own workflow skill add the repo's commands, gates, and anti-patterns, and win where they differ from this skill.
 
-Skills named below come from the plugins this one installs: `karpathy-guidelines`, `ponytail`, `any-subagent`, and mattpocock-skills (`grilling`, `tdd`, `diagnosing-bugs`, `code-review`, `research`). Load a skill at its step and follow its steps; a skill named in a brief or read about in a summary is not loaded. A subagent's brief tells it which skill to load first, and its report confirms the load. An agent with no Skill tool (an external CLI, a harness that does not load plugins) reads the skill's `SKILL.md` and the files it links, from where the skill is installed, as its first step and follows them; the brief gives the absolute path, and the report confirms the read.
+Skills named below come from the plugins this one installs: `karpathy-guidelines`, `any-subagent`, and mattpocock-skills (`grilling`, `tdd`, `diagnosing-bugs`, `code-review`, `research`). Load a skill at its step and follow its steps; a skill named in a brief or read about in a summary is not loaded. A subagent's brief tells it which skill to load first, and its report confirms the load. An agent with no Skill tool (an external CLI, a harness that does not load plugins) reads the skill's `SKILL.md` and the files it links, from where the skill is installed, as its first step and follows them; the brief gives the absolute path, and the report confirms the read.
 
 ## Steps
 
@@ -45,7 +45,7 @@ Work in a git worktree; the change lands through a PR/MR. Pick the implementer b
 
 The brief is self-contained: absolute worktree path, rule files to read, the spec section, gate commands, commit title, "no push, no PR/MR", and the report form (Summary, Changes, Verification, Notes, in the tracker's language), sent once as the final reply. It carries the coding rules:
 
-- Load `ponytail` while writing code: the smallest complete change, reuse before writing, every caller and test reached.
+- Write the smallest complete change, reuse before writing, every caller and test reached.
 - Load `tdd` and work by its philosophy: tests verify behaviour through public interfaces at the confirmed seams; no implementation-coupled test (mocked internals, private functions, side-channel checks, assertions on the shape of what the code builds) and no tautological one (the expected value recomputed the way the code computes it); vertical slices, one failing test and the least code that passes it. The spec's seams are the confirmed ones; the implementer does not ask for others, and when no confirmed seam fits a task it stops and reports, and you confirm one with the user. The failing test is its own `test:` commit, then `feat:`; a `refactor:` commit only for a review finding (step 6). A task that changes behaviour but has no unit seam still gets a failing test at a confirmed seam; it is never skipped.
 - Composing files (index, main, factories) only import and wire. One concern per file. Files grouped by feature in sub-folders. The lowest layer that uses a thing owns it. Define once; delete what has no production caller.
 - Splitting a large file starts with tests for the new module, proving the public surface unchanged.
