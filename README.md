@@ -14,7 +14,6 @@ command. Report each command that failed.
 | Skill or plugin | Upstream | Claude Code | Codex | OpenCode, Pi |
 |---|---|---|---|---|
 | `dev-workflow` | this repo | plugin, installs the rows marked "dependency" | plugin | `npx skills` |
-| `ponytail` | [dietrichgebert/ponytail](https://github.com/dietrichgebert/ponytail) | dependency | plugin | `npx skills` |
 | `any-subagent` | [yw0nam/any-subagent](https://github.com/yw0nam/any-subagent) | dependency | not installed; it drives Codex from Claude Code | not installed |
 | `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | dependency | `npx skills` | `npx skills` |
 | `karpathy-guidelines` | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | dependency | `npx skills` | `npx skills` |
@@ -22,11 +21,10 @@ command. Report each command that failed.
 Each row follows the install method its upstream README documents. Plugins keep their hooks and
 bundled binaries; repos that ship only `SKILL.md` go through [skills](https://github.com/vercel-labs/skills).
 
-Claude Code. A dependency installs only from a marketplace that is already added, so the four
+Claude Code. A dependency installs only from a marketplace that is already added, so the three
 `marketplace add` lines run before `plugin install`:
 
 ```bash
-claude plugin marketplace add DietrichGebert/ponytail
 claude plugin marketplace add multica-ai/andrej-karpathy-skills
 claude plugin marketplace add yw0nam/any-subagent
 claude plugin marketplace add yw0nam/my_skills
@@ -38,8 +36,6 @@ Codex:
 ```bash
 codex plugin marketplace add yw0nam/my_skills
 codex plugin add dev-workflow@yw0nam-skills
-codex plugin marketplace add DietrichGebert/ponytail
-codex plugin add ponytail@ponytail
 npx -y skills add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines -g -a codex -y
 npx -y skills add mattpocock/skills -g -a codex -y --skill \
   ask-matt diagnosing-bugs grill-with-docs triage improve-codebase-architecture \
@@ -52,15 +48,13 @@ OpenCode and Pi read `SKILL.md` but have no plugin dependencies, so each skill i
 
 ```bash
 npx -y skills add yw0nam/my_skills -g -a opencode -a pi -y --skill dev-workflow spec-review setup-repo
-npx -y skills add DietrichGebert/ponytail --skill ponytail -g -a opencode -a pi -y
 npx -y skills add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines -g -a opencode -a pi -y
 npx -y skills add mattpocock/skills -g -a opencode -a pi -y --skill \
   grilling tdd diagnosing-bugs code-review research writing-for-agents
 ```
 
 The `mattpocock/skills` list matches the skills its Claude Code plugin ships; the repo's
-`in-progress` and `misc` skills stay out. Ponytail's hooks need `node` on `PATH`, and Codex asks
-you to trust them once under `/hooks`.
+`in-progress` and `misc` skills stay out.
 
 After install, restart the CLI. To update: `claude plugin marketplace update` then
 `claude plugin update <plugin>`; `codex plugin marketplace upgrade` then `codex plugin add`;
