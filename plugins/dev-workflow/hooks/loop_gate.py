@@ -15,17 +15,18 @@ _GATED_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 def main():
     try:
         import loop_state
+        import transcript
 
         payload = json.load(sys.stdin)
-        print_denial = gate(payload, loop_state)
-        if print_denial:
+        reason = gate(payload, loop_state, transcript)
+        if reason:
             print(
                 json.dumps(
                     {
                         "hookSpecificOutput": {
                             "hookEventName": "PreToolUse",
                             "permissionDecision": "deny",
-                            "permissionDecisionReason": print_denial,
+                            "permissionDecisionReason": reason,
                         }
                     }
                 )
@@ -35,8 +36,8 @@ def main():
     return 0
 
 
-def gate(payload, state):
-    if not isinstance(payload, dict) or payload.get("agent_id"):
+def gate(payload, state, transcript):
+    if payload.get("agent_id"):
         return None
     session_id = payload.get("session_id")
     if not isinstance(session_id, str):
@@ -46,8 +47,6 @@ def gate(payload, state):
         return None
     tool_name = payload.get("tool_name")
     tool_input = payload.get("tool_input")
-    if not isinstance(tool_input, dict):
-        tool_input = {}
     if tool_name == "Bash":
         if not runs_gated_bash(tool_input.get("command")):
             return None
@@ -56,7 +55,7 @@ def gate(payload, state):
 
     loop_file = os.path.abspath(state.loop_path(name))
     skills = state.parse_loop(name)
-    goal_active, invoked, reads = state.scan_transcript(payload.get("transcript_path"))
+    goal_active, invoked, reads = transcript.scan_transcript(payload.get("transcript_path"))
     if not goal_active:
         return None
     missing_skills = [skill for skill in skills if skill not in invoked]
@@ -83,8 +82,6 @@ def denial(name, loop_file, file_read, missing_skills):
 
 
 def runs_gated_bash(command):
-    if not isinstance(command, str):
-        return False
     for simple in simple_commands(command):
         words = [strip_quotes(word) for word in simple]
         while words and _ASSIGNMENT.match(words[0]):

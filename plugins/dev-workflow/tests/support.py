@@ -136,9 +136,8 @@ class PluginCase(unittest.TestCase):
         }
 
     def set_loop(self, name=None):
-        (self.state_dir / self.session_id).write_text(
-            (name or self.loop_name) + "\n", encoding="utf-8"
-        )
+        proc = self.run_cli(name or self.loop_name)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
 
     def write_transcript(self, lines):
         self.transcript.write_text("\n".join(lines) + "\n", encoding="utf-8")

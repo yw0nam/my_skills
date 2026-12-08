@@ -237,7 +237,7 @@ class GoalStateTest(PluginCase):
         self.assert_allowed(self.run_gate())
 
     def test_invalid_loop_name_in_state_is_ignored(self):
-        self.set_loop("../loop")
+        (self.state_dir / self.session_id).write_text("../loop\n", encoding="utf-8")
         self.write_transcript([goal(False)])
         self.assert_allowed(self.run_gate())
 
