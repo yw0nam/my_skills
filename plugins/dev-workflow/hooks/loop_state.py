@@ -120,7 +120,7 @@ def scan_transcript(path):
                 if isinstance(content, str):
                     if "<command-name>/goal</command-name>" in content and "<command-args>clear</command-args>" in content:
                         goal_active = False
-                    elif content.startswith("<command-message>"):
+                    elif content.startswith(("<command-name>", "<command-message>")):
                         match = _COMMAND.search(content)
                         if match:
                             skills.add(match.group(1))

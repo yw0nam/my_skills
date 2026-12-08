@@ -7,8 +7,6 @@ import re
 import shlex
 import sys
 
-import loop_state
-
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 _SEPARATORS = set(";&|")
 _GATED_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
@@ -16,8 +14,10 @@ _GATED_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 
 def main():
     try:
+        import loop_state
+
         payload = json.load(sys.stdin)
-        print_denial = gate(payload)
+        print_denial = gate(payload, loop_state)
         if print_denial:
             print(
                 json.dumps(
@@ -35,13 +35,13 @@ def main():
     return 0
 
 
-def gate(payload):
+def gate(payload, state):
     if not isinstance(payload, dict) or payload.get("agent_id"):
         return None
     session_id = payload.get("session_id")
     if not isinstance(session_id, str):
         return None
-    name = loop_state.read_state(session_id)
+    name = state.read_state(session_id)
     if not name:
         return None
     tool_name = payload.get("tool_name")
@@ -54,9 +54,9 @@ def gate(payload):
     elif tool_name not in _GATED_TOOLS:
         return None
 
-    loop_file = os.path.abspath(loop_state.loop_path(name))
-    skills = loop_state.parse_loop(name)
-    goal_active, invoked, reads = loop_state.scan_transcript(payload.get("transcript_path"))
+    loop_file = os.path.abspath(state.loop_path(name))
+    skills = state.parse_loop(name)
+    goal_active, invoked, reads = state.scan_transcript(payload.get("transcript_path"))
     if not goal_active:
         return None
     missing_skills = [skill for skill in skills if skill not in invoked]
@@ -85,28 +85,30 @@ def denial(name, loop_file, file_read, missing_skills):
 def runs_gated_bash(command):
     if not isinstance(command, str):
         return False
-    try:
-        for simple in simple_commands(command):
-            words = [strip_quotes(word) for word in simple]
-            while words and _ASSIGNMENT.match(words[0]):
-                words.pop(0)
-            if not words:
-                continue
-            if os.path.basename(words[0]) == "agent-send":
-                return True
-            if os.path.basename(words[0]) == "git" and git_commits(words[1:]):
-                return True
-    except ValueError:
-        return False
+    for simple in simple_commands(command):
+        words = [strip_quotes(word) for word in simple]
+        while words and _ASSIGNMENT.match(words[0]):
+            words.pop(0)
+        if not words:
+            continue
+        if os.path.basename(words[0]) == "agent-send":
+            return True
+        if os.path.basename(words[0]) == "git" and git_commits(words[1:]):
+            return True
     return False
 
 
 def simple_commands(command):
     for line in command.splitlines():
-        lexer = shlex.shlex(line, posix=False, punctuation_chars=True)
-        lexer.whitespace_split = True
+        try:
+            lexer = shlex.shlex(line, posix=False, punctuation_chars=True)
+            lexer.whitespace_split = True
+            tokens = list(lexer)
+        except ValueError:
+            yield line.split()
+            continue
         current = []
-        for token in lexer:
+        for token in tokens:
             if token and set(token) <= _SEPARATORS:
                 yield current
                 current = []
