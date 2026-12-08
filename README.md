@@ -86,6 +86,9 @@ plugins/<name>/
   skills/<skill>/SKILL.md           skill body, shared by both CLIs
 ```
 
+The `loop-set` CLI lives at `plugins/dev-workflow/skills/loop-set/loop-set` and runs by path (Claude
+Code only).
+
 ## Adding a skill
 
 1. Write `plugins/<name>/skills/<skill>/SKILL.md`. The frontmatter holds two fields, `name` and
