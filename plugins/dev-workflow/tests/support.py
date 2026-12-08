@@ -77,6 +77,15 @@ def typed_skill(skill):
     return line(type="user", message={"content": content})
 
 
+def typed_skill_name_first(skill):
+    content = (
+        f"<command-name>/{skill}</command-name>\n"
+        f"<command-message>{skill}</command-message>\n"
+        "<command-args></command-args>"
+    )
+    return line(type="user", message={"content": content})
+
+
 def goal(met, *, sidechain=False):
     return line(
         type="attachment",

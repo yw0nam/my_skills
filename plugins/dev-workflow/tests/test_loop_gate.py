@@ -12,6 +12,7 @@ from support import (
     skill_use,
     tool_result,
     typed_skill,
+    typed_skill_name_first,
     user_text,
 )
 
@@ -136,6 +137,20 @@ class GoalStateTest(PluginCase):
                 read_use(self.loop_file, "read-1"),
                 tool_result("read-1"),
                 typed_skill(SKILLS[0]),
+                skill_use(SKILLS[1], "skill-2"),
+                tool_result("skill-2"),
+            ]
+        )
+        self.assert_allowed(self.run_gate())
+
+    def test_typed_name_first_skill_invocation_counts(self):
+        self.set_loop()
+        self.write_transcript(
+            [
+                goal(False),
+                read_use(self.loop_file, "read-1"),
+                tool_result("read-1"),
+                typed_skill_name_first(SKILLS[0]),
                 skill_use(SKILLS[1], "skill-2"),
                 tool_result("skill-2"),
             ]
@@ -282,6 +297,8 @@ class BashTest(PluginCase):
         "a && b || git -C /x commit",
         "git -c a=b --no-pager commit",
         "git --git-dir=/r --work-tree=/w commit",
+        'git commit -m "$(cat <<\'EOF\'\nmsg\nEOF\n)"',
+        "agent-send impl2 s - <<'EOF'\nit's\nEOF",
     ]
 
     def test_commands_that_do_not_delegate_or_commit_are_allowed(self):
