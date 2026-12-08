@@ -26,7 +26,7 @@ When no existing file fits, show the draft and write it only after the owner con
 
 ## 2. Bind the session
 
-Run `loop-set <name>` from the session's Bash tool. It prints the loop file path and the required skill names, or exits 2 with a message. Do not paste the file body here: the Read is the single body load.
+Run `python3 "<skill dir>/loop-set" <name>` from the session's Bash tool, where `<skill dir>` is the `Base directory for this skill` shown when this skill loaded. The command is not on PATH. It prints the loop file path and the required skill names, or exits 2 with a message. Do not paste the file body here: the Read is the single body load.
 
 ## 3. Load the loop
 
@@ -38,4 +38,4 @@ Tell the owner to type `/goal <condition>`; a skill cannot run a slash command. 
 
 ## Leaving the loop
 
-Run `loop-set --off`. The state is removed, and the gate goes silent for the session.
+Run `python3 "<skill dir>/loop-set" --off`. The state is removed, and the gate goes silent for the session.

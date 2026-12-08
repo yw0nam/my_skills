@@ -82,7 +82,6 @@ After install, restart the CLI. To update: `claude plugin marketplace update` th
 plugins/<name>/
   .claude-plugin/plugin.json        Claude Code manifest
   .codex-plugin/plugin.json         Codex manifest, requires an `interface` block
-  bin/                              plugin executables on PATH, including `loop-set`
   hooks/                            Claude Code hooks, including the loop gate
   skills/<skill>/SKILL.md           skill body, shared by both CLIs
 ```

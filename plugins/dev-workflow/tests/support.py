@@ -9,7 +9,7 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1]
 GATE = PLUGIN / "hooks" / "loop_gate.py"
-CLI = PLUGIN / "bin" / "loop-set"
+CLI = PLUGIN / "skills" / "loop-set" / "loop-set"
 SKILLS = ["dev-workflow:dev-workflow", "any-subagent:any-subagent"]
 
 
