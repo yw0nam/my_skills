@@ -52,6 +52,7 @@ row and its commands to that section.
 ```bash
 claude plugin validate . --strict                 # marketplace catalog
 claude plugin validate plugins/<name> --strict    # Claude manifest
+python3 -m unittest discover plugins/dev-workflow/tests  # hooks and CLI
 python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/<name>
 ```
 
@@ -69,4 +70,5 @@ old copy.
 1. Public repo. Scan a new `SKILL.md` or script for employer code, documents, API details, logs,
    credentials, and real data before committing. Cite public sources.
 2. Skill scripts run on the user's machine under the user's permissions. A script reads local files,
-   writes to the path passed as an argument, and stays offline.
+   writes to the path passed as an argument, and stays offline. The one exception is `loop-set`, which
+   writes its session binding under `${XDG_CONFIG_HOME:-~/.config}/dev-workflow/state/`.

@@ -70,7 +70,7 @@ After install, restart the CLI. To update: `claude plugin marketplace update` th
 
 | Name | What it does |
 |---|---|
-| `dev-workflow` | Three skills: `dev-workflow`, the orchestrated workflow for code work from survey to merge; `spec-review`, a gate where a fresh reviewer asks of every spec item whether it is YAGNI, whether it pays for its code, and whether a simpler path exists; and `setup-repo`, which writes the engineering principles, testing rules, tracker conventions, GitHub or GitLab templates, and optional CI gates into a repository (`/dev-workflow:setup-repo` on Claude Code). Installing it on Claude Code installs the skills the workflow names |
+| `dev-workflow` | Four skills: `dev-workflow`, the orchestrated workflow for code work from survey to merge; `spec-review`, a gate where a fresh reviewer asks of every spec item whether it is YAGNI, whether it pays for its code, and whether a simpler path exists; `setup-repo`, which writes the engineering principles, testing rules, tracker conventions, GitHub or GitLab templates, and optional CI gates into a repository (`/dev-workflow:setup-repo` on Claude Code); and `loop-set`, which binds a session to a reusable loop file and, through a `PreToolUse` hook, denies edits, delegation, and commits until the session has read that file and invoked the skills it lists after each compaction (Claude Code only). Installing it on Claude Code installs the skills the workflow names |
 
 `dev-workflow` supports GitHub and GitLab repositories; each repository's `docs/agents/issue-tracker.md` names its forge and CLI (`gh` or `glab`).
 
@@ -82,8 +82,12 @@ After install, restart the CLI. To update: `claude plugin marketplace update` th
 plugins/<name>/
   .claude-plugin/plugin.json        Claude Code manifest
   .codex-plugin/plugin.json         Codex manifest, requires an `interface` block
+  hooks/                            Claude Code hooks, including the loop gate
   skills/<skill>/SKILL.md           skill body, shared by both CLIs
 ```
+
+The `loop-set` CLI lives at `plugins/dev-workflow/skills/loop-set/loop-set` and runs by path (Claude
+Code only).
 
 ## Adding a skill
 

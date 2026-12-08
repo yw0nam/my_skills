@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Bind a session to a loop file and report what the session must load."""
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hooks"))
+
+import loop_state
+
+
+def main(argv):
+    if len(argv) != 1:
+        print("usage: loop-set <name> | loop-set --off", file=sys.stderr)
+        return 2
+    session_id = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not loop_state.valid_component(session_id):
+        print(
+            "loop-set: CLAUDE_CODE_SESSION_ID is missing or invalid",
+            file=sys.stderr,
+        )
+        return 2
+    argument = argv[0]
+    if argument == "--off":
+        loop_state.clear_state(session_id)
+        print("Loop off for this session.")
+        return 0
+    if not loop_state.valid_component(argument):
+        print(f"loop-set: invalid loop name: {argument}", file=sys.stderr)
+        return 2
+    try:
+        skills = loop_state.parse_loop(argument)
+        loop_state.write_state(session_id, argument)
+    except (OSError, loop_state.LoopError) as error:
+        print(f"loop-set: {error}", file=sys.stderr)
+        return 2
+    path = os.path.abspath(loop_state.loop_path(argument))
+    print(f"Loop {argument} set for this session. Read {path} and invoke: {', '.join(skills)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
