@@ -52,6 +52,7 @@ row and its commands to that section.
 ```bash
 claude plugin validate . --strict                 # marketplace catalog
 claude plugin validate plugins/<name> --strict    # Claude manifest
+python3 -m unittest discover plugins/dev-workflow/tests  # hooks and CLI
 python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/<name>
 ```
 
