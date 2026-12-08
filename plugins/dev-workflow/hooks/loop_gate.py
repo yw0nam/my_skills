@@ -7,6 +7,10 @@ import re
 import shlex
 import sys
 
+_LOOP_SET = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "loop-set", "loop-set")
+)
+
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 _SEPARATORS = set(";&|")
 _GATED_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
@@ -77,7 +81,7 @@ def denial(name, loop_file, file_read, missing_skills):
         f"Loop {name}: before editing, delegating or committing, "
         + " and ".join(parts)
         + ". Text re-attached after compaction does not count. "
-        + "To leave the loop: loop-set --off."
+        + f"To leave the loop: python3 {_LOOP_SET} --off."
     )
 
 

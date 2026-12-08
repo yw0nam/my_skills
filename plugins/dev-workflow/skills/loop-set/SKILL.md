@@ -30,7 +30,7 @@ Run `python3 "<skill dir>/loop-set" <name>` from the session's Bash tool, where 
 
 ## 3. Load the loop
 
-Read the loop file with the Read tool, in full (no offset or limit), and invoke each listed skill with the Skill tool. The gate counts only a full Read and a successful Skill call after the latest compaction.
+Read the loop file with the Read tool, in full (no offset or limit), and invoke each listed skill with the Skill tool. The gate counts only a full Read and a successful Skill call after the latest compaction. The loop file sits outside the project, so the first Read may ask the owner for permission; a denied Read earns no credit, and the gate stays closed until a Read succeeds.
 
 ## 4. Start the goal
 
