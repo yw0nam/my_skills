@@ -5,6 +5,8 @@ import unittest
 from support import (
     PluginCase,
     SKILLS,
+    blob_result,
+    blob_tool,
     compact,
     goal,
     goal_clear,
@@ -96,6 +98,38 @@ class GoalStateTest(PluginCase):
             ]
         )
         self.assert_allowed(self.run_gate())
+
+    def test_credit_logged_only_as_request_messages_allows(self):
+        self.set_loop()
+        self.write_transcript(
+            [
+                goal(False),
+                compact(),
+                blob_tool("Read", {"file_path": str(self.loop_file)}, "read-1"),
+                blob_result("read-1"),
+                blob_tool("Skill", {"skill": SKILLS[0]}, "skill-1"),
+                blob_result("skill-1"),
+                blob_tool("Skill", {"skill": SKILLS[1]}, "skill-2"),
+                blob_result("skill-2"),
+            ]
+        )
+        self.assert_allowed(self.run_gate())
+
+    def test_request_messages_before_the_latest_compaction_do_not_count(self):
+        self.set_loop()
+        self.write_transcript(
+            [
+                goal(False),
+                blob_tool("Read", {"file_path": str(self.loop_file)}, "read-1"),
+                blob_result("read-1"),
+                blob_tool("Skill", {"skill": SKILLS[0]}, "skill-1"),
+                blob_result("skill-1"),
+                blob_tool("Skill", {"skill": SKILLS[1]}, "skill-2"),
+                blob_result("skill-2"),
+                compact(),
+            ]
+        )
+        self.deny_reason(self.run_gate())
 
     def test_skill_with_error_result_does_not_count(self):
         self.set_loop()
