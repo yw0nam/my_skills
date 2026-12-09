@@ -46,6 +46,21 @@ def tool_result(tool_id, *, is_error=False, sidechain=False):
     )
 
 
+def request_blob(role, block):
+    """One message of an API request, as the harness logs it apart from the conversation entries."""
+    return line(type="api-request-blob", hash="h", message={"role": role, "content": [block]})
+
+
+def blob_tool(name, tool_input, tool_id):
+    return request_blob(
+        "assistant", {"type": "tool_use", "id": tool_id, "name": name, "input": tool_input}
+    )
+
+
+def blob_result(tool_id):
+    return request_blob("user", {"type": "tool_result", "tool_use_id": tool_id, "content": "ok"})
+
+
 def skill_use(skill, tool_id, *, sidechain=False):
     return assistant_tool(
         name="Skill",
