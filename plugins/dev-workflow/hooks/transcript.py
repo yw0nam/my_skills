@@ -12,6 +12,9 @@ def scan_transcript(path):
     skills = set()
     reads = set()
     pending = {}
+    # Tool calls already made; a compaction sends its kept messages again, and those do not count.
+    made = set()
+    stale = set()
     with open(path, encoding="utf-8", errors="replace") as stream:
         for raw in stream:
             try:
@@ -25,6 +28,7 @@ def scan_transcript(path):
                 skills.clear()
                 reads.clear()
                 pending.clear()
+                stale |= made
             elif kind == "attachment":
                 attachment = entry.get("attachment")
                 if isinstance(attachment, dict) and attachment.get("type") == "goal_status":
@@ -44,20 +48,20 @@ def scan_transcript(path):
                 elif isinstance(content, list):
                     _credit_results(content, pending, skills, reads)
             elif kind == "assistant":
-                _note_tool_uses((entry.get("message") or {}).get("content"), pending)
+                _note_tool_uses((entry.get("message") or {}).get("content"), pending, made, stale)
             elif kind == "api-request-blob":
                 # The harness logs each request message at once; the entries above can lag behind it.
                 message = entry.get("message") or {}
                 content = message.get("content")
                 if message.get("role") == "assistant":
-                    _note_tool_uses(content, pending)
+                    _note_tool_uses(content, pending, made, stale)
                 elif isinstance(content, list):
                     _credit_results(content, pending, skills, reads)
     return goal_active, skills, reads
 
 
-def _note_tool_uses(content, pending):
-    """Remembers each Skill call and full Read until its result arrives."""
+def _note_tool_uses(content, pending, made, stale):
+    """Remembers each Skill call and full Read made since the latest compaction until its result."""
     if not isinstance(content, list):
         return
     for item in content:
@@ -66,6 +70,9 @@ def _note_tool_uses(content, pending):
         tool_use_id = item.get("id")
         tool_input = item.get("input")
         if not isinstance(tool_use_id, str) or not isinstance(tool_input, dict):
+            continue
+        made.add(tool_use_id)
+        if tool_use_id in stale:
             continue
         if item.get("name") == "Skill" and isinstance(tool_input.get("skill"), str):
             pending[tool_use_id] = ("skill", tool_input["skill"])
