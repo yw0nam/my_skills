@@ -5,7 +5,7 @@ description: The orchestrated workflow for code work - survey, decision question
 
 # Development workflow
 
-The main session owns judgment: the spec, every decision, the final gate, pushes, the PR or MR, and merges. Execution is delegated above the size step 5 sets. The repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and its own workflow skill add the repo's commands, gates, and anti-patterns, and win where they differ from this skill.
+The main session owns judgment: the spec, every decision, the final gate, pushes, the PR or MR, and merges. Execution is delegated, a small task excepted. A **small task** changes fewer than 100 lines by your estimate after the survey (added plus deleted, tests included) and creates no new module. A **small change** is a whole change that is one small task: steps 2 to 4 and 6 say what it skips. A task or change that outgrows the size while you write it goes back to step 2 as a larger one. Which agent or model does each delegated job is the user's role assignment for the session. The repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and its own workflow skill add the repo's commands, gates, and anti-patterns, and win where they differ from this skill.
 
 Skills named below come from the plugins this one installs: `karpathy-guidelines`, `ponytail`, `any-subagent`, and mattpocock-skills (`grilling`, `tdd`, `diagnosing-bugs`, `code-review`, `research`). Load a skill at its step and follow its steps; a skill named in a brief or read about in a summary is not loaded. A subagent's brief tells it which skill to load first, and its report confirms the load. An agent with no Skill tool (an external CLI, a harness that does not load plugins) reads the skill's `SKILL.md` and the files it links, from where the skill is installed, as its first step and follows them; the brief gives the absolute path, and the report confirms the read.
 
@@ -23,27 +23,31 @@ Done when you can state what exists, what is missing, and which decisions the us
 
 Load `karpathy-guidelines`: state your assumptions, lay out the interpretations, define success criteria. Load `grilling` for the design. When the design changes domain terms, use `grill-with-docs` instead; it is user-invoked, so ask the user to type it, and write the glossary changes in a docs worktree as terms resolve.
 
-Load `tdd` and propose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. Once the design is settled, the seams are a row in the table, and the user confirms them before a spec names a test. Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
+Load `tdd` and propose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. Once the design is settled, the seams are a row in the table, and the user confirms them before a spec names a test. A seam is confirmed already when the repository's testing doc or an instruction file names the test file, command, or public interface for this kind of change: cite it, and put only a new seam to the user. Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
 
-You settle a design decision yourself when it leaves the product's core flow and features as they are: search the web for the standard, take the option closest to it that stays extensible and maintainable, consult the role the user's assignment names for spec consultation, and mark it in the spec as your decision with its source. Every other decision is the user's: in this step it goes in the table above; once work is under way, stop there, bring the handoff, the notes, and the recorded decisions up to date, then ask.
+You settle a design decision yourself when it leaves the product's core flow and features as they are: search the web for the standard, take the option closest to it that stays extensible and maintainable, get a spec consultation on it, and mark it in the spec as your decision with its source. Every other decision is the user's: in this step it goes in the table above; once work is under way, stop there, bring the handoff, the notes, and the recorded decisions up to date, then ask.
 
-Done when the user says to proceed. Their decision stands until they change it.
+A small change with no decision of the user's and no new seam has no table: state your assumptions and go on.
+
+Done when the user says to proceed, or the change is small with no decision of theirs and no new seam. Their decision stands until they change it.
 
 ### 3. Spec
 
-You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at a confirmed seam, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision, the confirmed seams included, as an owner decision. Keep the spec out of the repo.
+You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at a confirmed seam, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision, the seams they confirmed included, as an owner decision. Keep the spec out of the repo.
+
+A small change has no spec file: write its PR/MR body now, with the change, the test and its seam, the review tier, and your decisions. The step 6 reviewer reads it in place of the spec.
 
 Done when every task can be executed without a question back to you.
 
 ### 4. Spec review
 
-Run `spec-review` on the settled spec. It picks the depth from the change, skip included.
+Run `spec-review` on the settled spec. It picks the depth from the change, skip included. A small change skips this step; where it changes a contract, a wire format, persisted data, or a released config key, get a spec consultation on its design first.
 
 Done when the spec-review result is applied and no row is contested.
 
 ### 5. Delegate
 
-Work in a git worktree; the change lands through a PR/MR. You write a task yourself, by the coding rules below, when its spec section changes fewer than 100 lines (added plus deleted, tests included) and creates no new module: at that size the brief, the wait, and reading the diff back cost more than the edit. Any larger task goes to an implementer picked by difficulty (the user's role assignment names the models).
+Work in a git worktree; the change lands through a PR/MR. You write a small task yourself, by the coding rules below: at that size the brief, the wait, and reading the diff back cost more than the edit. Any larger task goes to an implementer.
 
 The brief is self-contained: absolute worktree path, rule files to read, the spec section, gate commands, commit title, "no push, no PR/MR", and the report form (Summary, Changes, Verification, Notes, in the tracker's language), sent once as the final reply. It carries the coding rules:
 
@@ -60,15 +64,15 @@ Done when the gates passed and, for a delegated task, the implementer's report i
 
 ### 6. Independent review
 
-A code PR/MR gets the review of its tier, which the spec names per task. A tier changed later gets its reason in the PR/MR body.
+A code PR/MR gets the review of its tier, which the spec names per task, or the PR/MR body for a small change. A tier changed later gets its reason in the PR/MR body.
 
 - **Ship: no independent review.** You read every changed line yourself. All three hold: nothing a user, the backend, or another process can observe changes (a deletion of code with no caller, a rename, a comment, log text, a narrower type, a dependency patch bump); the compiler and the gates prove no reference is left, and the PR/MR body cites the grep or language-server lookup for each caller; nothing touches the contract docs, stored keys, capabilities, IPC, process spawning, or the network.
-- **Single: one fresh reviewer** checks the standards and the spec together. The behaviour change stays inside one module with no exchange changed, ships with its red test, and adds no module or interface; or the PR/MR is a pure deletion of a path with nothing replacing it, breaking ones included.
+- **Single: one fresh reviewer** checks the standards and the spec together. The behaviour change stays inside one module with no exchange changed, ships with its red test, and adds no module or interface; or the PR/MR is a pure deletion of a path with nothing replacing it, breaking ones included; or the PR/MR is a small change that does not meet Ship, whatever it touches.
 - **Two-axis: everything else.** A new module, interface, or exchange; a contract or transport behaviour change; work across windows; timing or concurrency; native window APIs; security (capabilities, IPC, process spawning, network). It gets the two-axis review from mattpocock-skills' `code-review`: standards (the repo's instruction files) and spec (the originating issue), each by a separate fresh subagent.
 
 Who wrote the code does not set the tier: a delegated PR/MR ships when it meets Ship and you read its diff. The review tier and the runtime evidence (step 7) are decided apart.
 
-A reviewer is at least as strong as the implementer. Give each reviewer the intent and about five points to check (read timing of dependencies, other callers, whether the test is truly red, rule compliance). The reviewer reads every changed line, translation files included.
+Give each reviewer the intent and about five points to check (read timing of dependencies, other callers, whether the test is truly red, rule compliance). The reviewer reads every changed line, translation files included.
 
 A documentation PR/MR gets one review, unless all three hold:
 
@@ -84,7 +88,7 @@ Done when every finding is fixed or rejected with a reason.
 
 ### 7. PR/MR and runtime evidence
 
-Push and open a draft PR or MR with the tracker doc's CLI (`gh pr create --draft`, `glab mr create --draft`). Verify what is observable (rendering, DOM state, logs) yourself, through a separate verification subagent that runs the real app; ask the user only for checks that need them, as one fixed checklist. A bug fix cites its red test; a behaviour change cites a run log. Evidence not yet gathered is marked pending. Before merging, check each load-bearing claim of the implementer and the reviewers in the code yourself; anything unchecked stays written as unverified.
+Push and open a draft PR or MR with the tracker doc's CLI (`gh pr create --draft`, `glab mr create --draft`). Verify what is observable (rendering, DOM state, logs) yourself or through a subagent, by running the real app; ask the user only for checks that need them, as one fixed checklist. A bug fix cites its red test; a behaviour change cites a run log. Evidence not yet gathered is marked pending. Before merging, check each load-bearing claim of the implementer and the reviewers in the code yourself; anything unchecked stays written as unverified.
 
 Done when the evidence is attached, the user approves, and the PR/MR is merged.
 
