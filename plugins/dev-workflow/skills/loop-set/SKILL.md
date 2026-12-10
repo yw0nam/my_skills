@@ -39,3 +39,5 @@ Tell the owner to type `/goal <condition>`; a skill cannot run a slash command. 
 ## Leaving the loop
 
 Run `python3 "<skill dir>/loop-set" --off`. The state is removed, and the gate goes silent for the session.
+
+A loop also ends with its goal. When a goal set after `loop-set` is met or cleared, the next gated call removes the state, so a new goal needs `loop-set` again.
