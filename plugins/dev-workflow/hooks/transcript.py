@@ -3,12 +3,14 @@
 import json
 import os
 import re
+from datetime import datetime
 
 _COMMAND = re.compile(r"<command-name>/([^<]+)</command-name>")
 
 
 def scan_transcript(path):
     goal_active = False
+    goal_ended_at = None
     skills = set()
     reads = set()
     pending = {}
@@ -35,12 +37,15 @@ def scan_transcript(path):
                     met = attachment.get("met")
                     if isinstance(met, bool):
                         goal_active = not met
+                        if met:
+                            goal_ended_at = _epoch(entry.get("timestamp"))
             elif kind == "user":
                 message = entry.get("message") or {}
                 content = message.get("content")
                 if isinstance(content, str):
                     if "<command-name>/goal</command-name>" in content and "<command-args>clear</command-args>" in content:
                         goal_active = False
+                        goal_ended_at = _epoch(entry.get("timestamp"))
                     elif content.startswith(("<command-name>", "<command-message>")):
                         match = _COMMAND.search(content)
                         if match:
@@ -57,7 +62,14 @@ def scan_transcript(path):
                     _note_tool_uses(content, pending, made, stale)
                 elif isinstance(content, list):
                     _credit_results(content, pending, skills, reads)
-    return goal_active, skills, reads
+    return goal_active, goal_ended_at, skills, reads
+
+
+def _epoch(stamp):
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    except (AttributeError, ValueError):
+        return None
 
 
 def _note_tool_uses(content, pending, made, stale):

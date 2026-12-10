@@ -59,7 +59,11 @@ def gate(payload, state, transcript):
 
     loop_file = os.path.abspath(state.loop_path(name))
     skills = state.parse_loop(name)
-    goal_active, invoked, reads = transcript.scan_transcript(payload.get("transcript_path"))
+    goal_active, goal_ended_at, invoked, reads = transcript.scan_transcript(payload.get("transcript_path"))
+    if goal_ended_at is not None and goal_ended_at > state.bound_at(session_id):
+        # A loop serves the goal it was set for; a later goal needs loop-set again.
+        state.clear_state(session_id)
+        return None
     if not goal_active:
         return None
     missing_skills = [skill for skill in skills if skill not in invoked]

@@ -43,6 +43,10 @@ def write_state(session_id, name):
     path.write_text(name + "\n", encoding="utf-8")
 
 
+def bound_at(session_id):
+    return state_path(session_id).stat().st_mtime
+
+
 def clear_state(session_id):
     state_path(session_id).unlink(missing_ok=True)
 

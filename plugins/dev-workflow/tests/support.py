@@ -1,10 +1,12 @@
 """Shared process seams for the loop-set and loop-gate tests."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1]
@@ -101,7 +103,8 @@ def typed_skill_name_first(skill):
     return line(type="user", message={"content": content})
 
 
-def goal(met, *, sidechain=False):
+def goal(met, *, sidechain=False, at=None):
+    fields = {"timestamp": at} if at else {}
     return line(
         type="attachment",
         isSidechain=sidechain,
@@ -111,12 +114,14 @@ def goal(met, *, sidechain=False):
             "met": met,
             "sentinel": True,
         },
+        **fields,
     )
 
 
-def goal_clear():
+def goal_clear(*, at=None):
     content = "<command-name>/goal</command-name>\n<command-args>clear</command-args>"
-    return line(type="user", message={"content": content})
+    fields = {"timestamp": at} if at else {}
+    return line(type="user", message={"content": content}, **fields)
 
 
 def compact():
@@ -150,9 +155,15 @@ class PluginCase(unittest.TestCase):
             "PYTHONDONTWRITEBYTECODE": "1",
         }
 
-    def set_loop(self, name=None):
+    def set_loop(self, name=None, *, at=None):
         proc = self.run_cli(name or self.loop_name)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+        if at:
+            moment = datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+            os.utime(self.state_dir / self.session_id, (moment, moment))
+
+    def bound(self):
+        return (self.state_dir / self.session_id).exists()
 
     def write_transcript(self, lines):
         self.transcript.write_text("\n".join(lines) + "\n", encoding="utf-8")

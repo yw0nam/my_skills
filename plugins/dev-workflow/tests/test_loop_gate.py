@@ -59,6 +59,39 @@ class GoalStateTest(PluginCase):
         self.write_transcript([goal(False), goal_clear()])
         self.assert_allowed(self.run_gate())
 
+    def test_goal_met_after_the_binding_unbinds_the_loop(self):
+        self.set_loop(at="2026-12-09T10:00:00Z")
+        self.write_transcript([goal(False, at="2026-12-09T10:05:00Z"), goal(True, at="2026-12-09T10:47:52Z")])
+        self.assert_allowed(self.run_gate())
+        self.assertFalse(self.bound())
+
+    def test_goal_cleared_after_the_binding_unbinds_the_loop(self):
+        self.set_loop(at="2026-12-09T10:00:00Z")
+        self.write_transcript([goal(False, at="2026-12-09T10:05:00Z"), goal_clear(at="2026-12-09T10:30:00Z")])
+        self.assert_allowed(self.run_gate())
+        self.assertFalse(self.bound())
+
+    def test_new_goal_after_an_unrenewed_loop_is_not_gated_by_it(self):
+        self.set_loop(at="2026-12-09T10:00:00Z")
+        self.write_transcript(
+            [
+                goal(False, at="2026-12-09T10:05:00Z"),
+                goal(True, at="2026-12-09T10:47:52Z"),
+                goal(False, at="2026-12-09T11:00:00Z"),
+            ]
+        )
+        self.assert_allowed(self.run_gate())
+        self.assertFalse(self.bound())
+
+    def test_loop_set_again_after_a_goal_ended_gates_the_next_goal(self):
+        ended = [goal(False, at="2026-12-09T09:00:00Z"), goal(True, at="2026-12-09T09:30:00Z")]
+        self.set_loop(at="2026-12-09T10:00:00Z")
+        self.write_transcript(ended)
+        self.assert_allowed(self.run_gate())
+        self.assertTrue(self.bound())
+        self.write_transcript(ended + [goal(False, at="2026-12-09T10:05:00Z")])
+        self.deny_reason(self.run_gate())
+
     def test_goal_set_again_after_clear_is_active(self):
         self.set_loop()
         self.write_transcript([goal(False), goal_clear(), goal(False)])
