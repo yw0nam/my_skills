@@ -5,7 +5,7 @@ description: The orchestrated workflow for code work - survey, decision question
 
 # Development workflow
 
-The main session owns judgment: the spec, every decision, the final gate, pushes, the PR or MR, and merges. Execution is delegated. The repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and its own workflow skill add the repo's commands, gates, and anti-patterns, and win where they differ from this skill.
+The main session owns judgment: the spec, every decision, the final gate, pushes, the PR or MR, and merges. Execution is delegated above the size step 5 sets. The repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and its own workflow skill add the repo's commands, gates, and anti-patterns, and win where they differ from this skill.
 
 Skills named below come from the plugins this one installs: `karpathy-guidelines`, `ponytail`, `any-subagent`, and mattpocock-skills (`grilling`, `tdd`, `diagnosing-bugs`, `code-review`, `research`). Load a skill at its step and follow its steps; a skill named in a brief or read about in a summary is not loaded. A subagent's brief tells it which skill to load first, and its report confirms the load. An agent with no Skill tool (an external CLI, a harness that does not load plugins) reads the skill's `SKILL.md` and the files it links, from where the skill is installed, as its first step and follows them; the brief gives the absolute path, and the report confirms the read.
 
@@ -25,6 +25,8 @@ Load `karpathy-guidelines`: state your assumptions, lay out the interpretations,
 
 Load `tdd` and propose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. Once the design is settled, the seams are a row in the table, and the user confirms them before a spec names a test. Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
 
+You settle a design decision yourself when it leaves the product's core flow and features as they are: search the web for the standard, take the option closest to it that stays extensible and maintainable, consult the role the user's assignment names for spec consultation, and mark it in the spec as your decision with its source. Every other decision is the user's: in this step it goes in the table above; once work is under way, stop there, bring the handoff, the notes, and the recorded decisions up to date, then ask.
+
 Done when the user says to proceed. Their decision stands until they change it.
 
 ### 3. Spec
@@ -41,7 +43,7 @@ Done when the spec-review result is applied and no row is contested.
 
 ### 5. Delegate
 
-Work in a git worktree; the change lands through a PR/MR. Pick the implementer by difficulty (the user's role assignment names the models). A change of a few lines in a few files you make yourself.
+Work in a git worktree; the change lands through a PR/MR. You write a task yourself, by the coding rules below, when its spec section changes fewer than 100 lines (added plus deleted, tests included) and creates no new module: at that size the brief, the wait, and reading the diff back cost more than the edit. Any larger task goes to an implementer picked by difficulty (the user's role assignment names the models).
 
 The brief is self-contained: absolute worktree path, rule files to read, the spec section, gate commands, commit title, "no push, no PR/MR", and the report form (Summary, Changes, Verification, Notes, in the tracker's language), sent once as the final reply. It carries the coding rules:
 
@@ -54,7 +56,7 @@ The brief is self-contained: absolute worktree path, rule files to read, the spe
 
 A bug goes through `diagnosing-bugs` before any fix; its feedback loops use logs and local or throwaway services, never the deployment. If the spec and the code disagree, the implementer stops and reports; you decide and answer in the same session.
 
-Done when the implementer's report is in and its gates passed.
+Done when the gates passed and, for a delegated task, the implementer's report is in.
 
 ### 6. Independent review
 
@@ -76,7 +78,7 @@ A documentation PR/MR gets one review, unless all three hold:
 
 Then it skips review. A docs refresh whose claims were not traced one by one, or a reference doc that describes code behaviour without a citation, still gets its review.
 
-You judge each finding. Fixes go to the implementer's session as new commits; a rejected finding gets its reason in the PR/MR body.
+You judge each finding. Fixes go to the implementer's session, or to you when you wrote the change, as new commits; a rejected finding gets its reason in the PR/MR body.
 
 Done when every finding is fixed or rejected with a reason.
 
@@ -92,7 +94,7 @@ Delete the worktree and branch, and stop what the work started (see Standing rul
 
 ## Standing rules
 
-- Delegate execution, never judgment. Use subagents, never a forked copy of the main session, as implementers.
+- What you delegate is execution, never judgment. Use subagents, never a forked copy of the main session, as implementers.
 - Respect the user's view, and push back where a standard or a better method says otherwise: name what is wrong or weaker, say why with evidence (a measurement, a `file:line`, a documented standard), and discuss it until the user decides. Agreeing without that check is a failure, and so is retreating from a sound position because the user questioned it.
 - Report every side effect on the user's machine: stray clicks, leftover tabs, changed settings, crash reports.
 - Clean up what you start. Before a task ends, stop and remove every process, container, port-forward, and cluster object the task or its subagents started (test control planes such as envtest, `docker run` containers, e2e fixtures), and confirm with `ps`, `docker ps -a`, or `kubectl get` that nothing is left. Keep one only when the user asks, and name it in the report and the handoff. A test helper that starts a server stops it on failure and timeout too. Start nothing with a restart policy (`--restart`, `unless-stopped`, `always`) on a shared host without the user's confirmation: one that fails at startup restarts forever.

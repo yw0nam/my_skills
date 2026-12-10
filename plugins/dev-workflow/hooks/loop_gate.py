@@ -85,6 +85,7 @@ def denial(name, loop_file, file_read, missing_skills):
         f"Loop {name}: before editing, delegating or committing, "
         + " and ".join(parts)
         + ". Text re-attached after compaction does not count. "
+        + "No part of this call ran: send the whole call again once that is done. "
         + f"To leave the loop: python3 {_LOOP_SET} --off."
     )
 
