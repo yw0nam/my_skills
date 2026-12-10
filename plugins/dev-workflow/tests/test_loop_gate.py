@@ -29,6 +29,7 @@ class GoalStateTest(PluginCase):
         for skill in SKILLS:
             self.assertIn(skill, reason)
         self.assertIn("loop-set --off", reason)
+        self.assertIn("No part of this call ran", reason)
 
     def test_allows_edit_after_loop_file_read_and_each_skill_invoked(self):
         self.set_loop()
