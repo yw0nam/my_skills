@@ -25,6 +25,8 @@ Load `karpathy-guidelines`: state your assumptions, lay out the interpretations,
 
 Load `tdd` and propose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. Once the design is settled, the seams are a row in the table, and the user confirms them before a spec names a test. Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
 
+You settle a design decision yourself when it leaves the product's core flow and features as they are: search the web for the standard, take the option closest to it that stays extensible and maintainable, consult the role the user's assignment names for spec consultation, and mark it in the spec as your decision with its source. Every other decision is the user's: in this step it goes in the table above; once work is under way, stop there, bring the handoff, the notes, and the recorded decisions up to date, then ask.
+
 Done when the user says to proceed. Their decision stands until they change it.
 
 ### 3. Spec
