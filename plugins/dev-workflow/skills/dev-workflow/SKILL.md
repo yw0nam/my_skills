@@ -33,9 +33,9 @@ Done when the user says to proceed, or the change is small with no decision of t
 
 ### 3. Spec
 
-You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at a confirmed seam, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision, the seams they confirmed included, as an owner decision. Keep the spec out of the repo.
+You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at a confirmed seam, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision, the seams they confirmed included, as an owner decision. The mark stays in the spec: an issue, a PR/MR body or a commit states each decision as the decision itself, with no owner-decision label, no note of who decided, and no memory-store decision number. Keep the spec out of the repo.
 
-A small change has no spec file: write its PR/MR body now, with the change, the test and its seam, the review tier, and your decisions. The step 6 reviewer reads it in place of the spec.
+A small change has no spec file: write its PR/MR body now, with the change, the test and its seam, the review tier, and the design decisions, each stated as the decision itself. The step 6 reviewer reads it in place of the spec.
 
 Done when every task can be executed without a question back to you.
 
