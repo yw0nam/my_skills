@@ -1,6 +1,6 @@
 ---
 name: dev-workflow
-description: The orchestrated workflow for code work - survey, decision questions, spec, spec review, worktree, delegated implementation, independent review, PR/MR, runtime evidence. Load before writing, changing, reviewing, or delegating code in any repository, for any change beyond a trivial single-file edit.
+description: The orchestrated workflow for code work - survey, decision questions, spec, spec review and consultation, worktree, delegated implementation, independent review, PR/MR, runtime evidence. Load before writing, changing, reviewing, or delegating code in any repository, for any change beyond a trivial single-file edit.
 ---
 
 # Development workflow
@@ -23,25 +23,25 @@ Done when you can state what exists, what is missing, and which decisions the us
 
 Load `karpathy-guidelines`: state your assumptions, lay out the interpretations, define success criteria. Load `grilling` for the design. When the design changes domain terms, use `grill-with-docs` instead; it is user-invoked, so ask the user to type it, and write the glossary changes in a docs worktree as terms resolve.
 
-Load `tdd` and propose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. Once the design is settled, the seams are a row in the table, and the user confirms them before a spec names a test. A seam is confirmed already when the repository's testing doc or an instruction file names the test file, command, or public interface for this kind of change: cite it, and put only a new seam to the user. Ask in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
+Load `tdd` and choose the seams under test: the public interfaces where each task's behaviour is observed, one line each on what the seam catches and what it misses. The seams are a design decision you settle (below), in place of `tdd`'s confirmation with the user; where the repository's testing doc or an instruction file names the test file, command, or public interface for this kind of change, cite it. Ask the user's decisions in one compact table (Q | question | options | recommended), one round holding only questions independent of each other; follow-ups wait for the next round. Word each question so "yes" accepts the recommendation. Present where the change goes: the modules it touches, what each gains or loses, before and after. Ask only questions whose prerequisites are settled, and never re-ask a settled decision. Work that needs no decision continues while the questions are open.
 
-You settle a design decision yourself when it leaves the product's core flow and features as they are: search the web for the standard, take the option closest to it that stays extensible and maintainable, get a spec consultation on it, and mark it in the spec as your decision with its source. Every other decision is the user's: in this step it goes in the table above; once work is under way, stop there, bring the handoff, the notes, and the recorded decisions up to date, then ask.
+You settle a design decision yourself when it leaves the product's core flow and features as they are: search the web for the standard and take the option closest to it that stays extensible and maintainable. Get a spec consultation before the spec only when the search and the code leave the choice open; step 4's reviewer weighs every decision of yours either way. Mark it in the spec as your decision with its source, and record it, with its reason and the alternatives you rejected, where the repository keeps decisions, so the user can trace it after the session is gone. Every other decision is the user's: in this step it goes in the table above; once work is under way, stop there, bring the handoff, the notes, and the recorded decisions up to date, then ask.
 
-A small change with no decision of the user's and no new seam has no table: state your assumptions and go on.
+A change with no decision of the user's has no table: state your assumptions and go on.
 
-Done when the user says to proceed, or the change is small with no decision of theirs and no new seam. Their decision stands until they change it.
+Done when the user says to proceed, or the change holds no decision of theirs. Their decision stands until they change it.
 
 ### 3. Spec
 
-You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at a confirmed seam, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision, the seams they confirmed included, as an owner decision. The mark stays in the spec: an issue, a PR/MR body or a commit states each decision as the decision itself, with no owner-decision label, no note of who decided, and no memory-store decision number. Keep the spec out of the repo.
+You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at one of the spec's seams, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision as an owner decision. The mark stays in the spec: an issue, a PR/MR body or a commit states each decision as the decision itself, with no owner-decision label, no note of who decided, and no memory-store decision number. Keep the spec out of the repo.
 
 A small change has no spec file: write its PR/MR body now, with the change, the test and its seam, the review tier, and the design decisions, each stated as the decision itself. The step 6 reviewer reads it in place of the spec.
 
 Done when every task can be executed without a question back to you.
 
-### 4. Spec review
+### 4. Spec review and consultation
 
-Run `spec-review` on the settled spec. It picks the depth from the change, skip included. A small change skips this step; where it changes a contract, a wire format, persisted data, or a released config key, get a spec consultation on its design first.
+Run `spec-review` on the settled spec. It picks the depth from the change, skip included, and its reviewer weighs each decision you settled yourself as an open one: that is the consultation on them. A small change skips this step; where it changes a contract, a wire format, persisted data, or a released config key, get a spec consultation on its design first.
 
 Done when the spec-review result is applied and no row is contested.
 
@@ -52,7 +52,7 @@ Work in a git worktree; the change lands through a PR/MR. You write a small task
 The brief is self-contained: absolute worktree path, rule files to read, the spec section, gate commands, commit title, "no push, no PR/MR", and the report form (Summary, Changes, Verification, Notes, in the tracker's language), sent once as the final reply. It carries the coding rules:
 
 - Load `ponytail` while writing code: the smallest complete change, reuse before writing, every caller and test reached.
-- Load `tdd` and work by its philosophy: tests verify behaviour through public interfaces at the confirmed seams; no implementation-coupled test (mocked internals, private functions, side-channel checks, assertions on the shape of what the code builds) and no tautological one (the expected value recomputed the way the code computes it); vertical slices, one failing test and the least code that passes it. The spec's seams are the confirmed ones; the implementer does not ask for others, and when no confirmed seam fits a task it stops and reports, and you confirm one with the user. The failing test is its own `test:` commit, then `feat:`; a `refactor:` commit only for a review finding (step 6). A task that changes behaviour but has no unit seam still gets a failing test at a confirmed seam; it is never skipped.
+- Load `tdd` and work by its philosophy: tests verify behaviour through public interfaces at the spec's seams; no implementation-coupled test (mocked internals, private functions, side-channel checks, assertions on the shape of what the code builds) and no tautological one (the expected value recomputed the way the code computes it); vertical slices, one failing test and the least code that passes it. The implementer keeps to the spec's seams, and when none fits a task it stops and reports, and you settle one. The failing test is its own `test:` commit, then `feat:`; a `refactor:` commit only for a review finding (step 6). A task that changes behaviour but has no unit seam still gets a failing test at one of the spec's seams; it is never skipped.
 - Composing files (index, main, factories) only import and wire. One concern per file. Files grouped by feature in sub-folders. The lowest layer that uses a thing owns it. Define once; delete what has no production caller.
 - Splitting a large file starts with tests for the new module, proving the public surface unchanged.
 - Comments: one line, present tense, only what the code cannot say. Docs: the current state only.
