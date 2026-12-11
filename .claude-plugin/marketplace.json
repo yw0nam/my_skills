@@ -9,7 +9,7 @@
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
       "description": "Orchestrated code-work workflow with a spec review gate; installs the skills it uses.",
-      "version": "0.6.6",
+      "version": "0.6.7",
       "author": { "name": "yw0nam" },
       "license": "MIT",
       "category": "productivity",

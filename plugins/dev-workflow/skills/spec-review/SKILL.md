@@ -29,11 +29,12 @@ Done when every item has an ID and holds one thing.
 
 ### 2. Send it to the reviewer
 
-Send the reviewer exactly four things:
+Send the reviewer exactly five things:
 
 - the numbered spec,
 - the originating requirement (the issue body, or the user's own words),
 - the decisions the user already settled for this spec, one line each, as statements without their rationale,
+- the design decisions you settled yourself, one line each, as open decisions without their rationale,
 - the full text of [`REVIEWER.md`](REVIEWER.md).
 
 Keep your reasoning and the alternatives you rejected out of the message. The reviewer finds its own alternatives in the code.
