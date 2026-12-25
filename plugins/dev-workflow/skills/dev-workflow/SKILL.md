@@ -90,6 +90,8 @@ Done when every finding is fixed or rejected with a reason.
 
 Push and open a draft PR or MR with the tracker doc's CLI (`gh pr create --draft`, `glab mr create --draft`). Verify what is observable (rendering, DOM state, logs) yourself or through a subagent, by running the real app; ask the user only for checks that need them, as one fixed checklist. A bug fix cites its red test; a behaviour change cites a run log. Evidence not yet gathered is marked pending. Before merging, check each load-bearing claim of the implementer and the reviewers in the code yourself; anything unchecked stays written as unverified.
 
+Ask for merge approval once per PR/MR, and have it cover updates from the base branch and conflicts where both sides only add lines, each merged after the gates pass again. Ask again when a conflict touches the change's own logic.
+
 Done when the evidence is attached, the user approves, and the PR/MR is merged.
 
 ### 8. Wrap-up
