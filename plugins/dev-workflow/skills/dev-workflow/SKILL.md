@@ -33,9 +33,9 @@ Done when the user says to proceed, or the change holds no decision of theirs. T
 
 ### 3. Spec
 
-You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test that must fail at one of the spec's seams, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision as an owner decision. The mark stays in the spec: an issue, a PR/MR body or a commit states each decision as the decision itself, with no owner-decision label, no note of who decided, and no memory-store decision number. Keep the spec out of the repo.
+You write it, one file per batch, one section per task: branch, worktree path, files and line numbers, the change, the test cases to write at the spec's seams, the commit title, the review tier (step 6). The implementer sees only the spec and the repo, so write what and where. Each test case is one line: the behaviour it pins, and what is broken when it fails. A case that the repository's testing doc says not to test, or that an existing test already fails for, stays off the list. Two tasks that edit one file are ordered: the second starts on the first's commit. Mark each user decision as an owner decision. The mark stays in the spec: an issue, a PR/MR body or a commit states each decision as the decision itself, with no owner-decision label, no note of who decided, and no memory-store decision number. Keep the spec out of the repo.
 
-A small change has no spec file: write its PR/MR body now, with the change, the test and its seam, the review tier, and the design decisions, each stated as the decision itself. The step 6 reviewer reads it in place of the spec.
+A small change has no spec file: write its PR/MR body now, with the change, its test cases listed the same way with their seam, the review tier, and the design decisions, each stated as the decision itself. The step 6 reviewer reads it in place of the spec.
 
 Done when every task can be executed without a question back to you.
 
@@ -52,9 +52,9 @@ Work in a git worktree; the change lands through a PR/MR. You write a small task
 The brief is self-contained: absolute worktree path, rule files to read, the spec section, gate commands, commit title, "no push, no PR/MR", and the report form (Summary, Changes, Verification, Notes, in the tracker's language), sent once as the final reply. It carries the coding rules:
 
 - Load `ponytail` while writing code: the smallest complete change, reuse before writing, every caller and test reached.
-- Load `tdd` and work by its philosophy: tests verify behaviour through public interfaces at the spec's seams; no implementation-coupled test (mocked internals, private functions, side-channel checks, assertions on the shape of what the code builds) and no tautological one (the expected value recomputed the way the code computes it); vertical slices, one failing test and the least code that passes it. The implementer keeps to the spec's seams, and when none fits a task it stops and reports, and you settle one. The failing test is its own `test:` commit, then `feat:`; a `refactor:` commit only for a review finding (step 6). A task that changes behaviour but has no unit seam still gets a failing test at one of the spec's seams; it is never skipped.
+- Load `tdd` and work by its philosophy: tests verify behaviour through public interfaces at the spec's seams; no implementation-coupled test (mocked internals, private functions, side-channel checks, assertions on the shape of what the code builds) and no tautological one (the expected value recomputed the way the code computes it); vertical slices, one failing test and the least code that passes it. The implementer keeps to the spec's seams, and when none fits a task it stops and reports, and you settle one. It writes the listed cases only; a further case it finds needed goes into the report with what its failure would mean, and you add it to the list or drop it. The failing test is its own `test:` commit, then `feat:`; a `refactor:` commit only for a review finding (step 6). A task that changes behaviour but has no unit seam still gets a failing test at one of the spec's seams; it is never skipped.
 - Composing files (index, main, factories) only import and wire. One concern per file. Files grouped by feature in sub-folders. The lowest layer that uses a thing owns it. Define once; delete what has no production caller.
-- Splitting a large file starts with tests for the new module, proving the public surface unchanged.
+- Splitting a large file moves its existing tests with the code they pin, and lists a new case only for public behaviour of the new module that no existing test covers.
 - Comments: one line, present tense, only what the code cannot say. Docs: the current state only.
 - The repository's commit rules, restated, since a harness default would override them.
 
@@ -72,7 +72,7 @@ A code PR/MR gets the review of its tier, which the spec names per task, or the 
 
 Who wrote the code does not set the tier: a delegated PR/MR ships when it meets Ship and you read its diff. The review tier and the runtime evidence (step 7) are decided apart.
 
-Give each reviewer the intent and about five points to check (read timing of dependencies, other callers, whether the test is truly red, rule compliance). The reviewer reads every changed line, translation files included.
+Give each reviewer the intent and about five points to check (read timing of dependencies, other callers, whether the test is truly red, rule compliance). The reviewer reads every changed line, translation files included. For each new test it asks what is broken when the test fails and whether an existing test already fails for the same break: a test that is not needed, or repeats another, is a finding to delete. A finding that asks for a test names the break the test would catch.
 
 A documentation PR/MR gets one review, unless all three hold:
 
