@@ -1,11 +1,11 @@
 {
   "name": "dev-workflow",
-  "version": "0.6.10",
+  "version": "0.7.0",
   "description": "Orchestrated code-work workflow with a spec review gate; installs the skills it uses.",
   "author": { "name": "yw0nam", "url": "https://github.com/yw0nam" },
   "repository": "https://github.com/yw0nam/my_skills",
   "license": "MIT",
-  "keywords": ["workflow", "spec-review", "delegation", "yagni"],
+  "keywords": ["workflow", "spec-review", "tdd-testing", "delegation", "yagni"],
   "dependencies": [
     "ponytail@ponytail",
     "andrej-karpathy-skills@karpathy-skills",

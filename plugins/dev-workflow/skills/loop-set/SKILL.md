@@ -15,7 +15,7 @@ A loop file lives at `~/.config/dev-workflow/loops/<name>.md` and is reusable ac
 
 ```markdown
 ---
-skills: dev-workflow:dev-workflow, any-subagent:any-subagent, andrej-karpathy-skills:karpathy-guidelines, mattpocock-skills:tdd
+skills: dev-workflow:dev-workflow, dev-workflow:tdd-testing, any-subagent:any-subagent, andrej-karpathy-skills:karpathy-guidelines
 ---
 <workflow rules and agent allocation>
 ```
