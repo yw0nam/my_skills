@@ -51,11 +51,11 @@ npx -y skills add mattpocock/skills -g -a codex -y --skill \
 OpenCode and Pi read `SKILL.md` but have no plugin dependencies, so each skill installs on its own:
 
 ```bash
-npx -y skills add yw0nam/my_skills -g -a opencode -a pi -y --skill dev-workflow spec-review setup-repo
+npx -y skills add yw0nam/my_skills -g -a opencode -a pi -y --skill dev-workflow spec-review tdd-testing setup-repo
 npx -y skills add DietrichGebert/ponytail --skill ponytail -g -a opencode -a pi -y
 npx -y skills add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines -g -a opencode -a pi -y
 npx -y skills add mattpocock/skills -g -a opencode -a pi -y --skill \
-  grilling tdd diagnosing-bugs code-review research writing-for-agents
+  grilling diagnosing-bugs code-review research writing-for-agents
 ```
 
 The `mattpocock/skills` list matches the skills its Claude Code plugin ships; the repo's
@@ -70,7 +70,7 @@ After install, restart the CLI. To update: `claude plugin marketplace update` th
 
 | Name | What it does |
 |---|---|
-| `dev-workflow` | Four skills: `dev-workflow`, the orchestrated workflow for code work from survey to merge; `spec-review`, a gate where a fresh reviewer asks of every spec item whether it is YAGNI, whether it pays for its code, and whether a simpler path exists; `setup-repo`, which writes the engineering principles, testing rules, tracker conventions, GitHub or GitLab templates, and optional CI gates into a repository (`/dev-workflow:setup-repo` on Claude Code); and `loop-set`, which binds a session to a reusable loop file and, through a `PreToolUse` hook, denies edits, delegation, and commits until the session has read that file and invoked the skills it lists after each compaction (Claude Code only). Installing it on Claude Code installs the skills the workflow names |
+| `dev-workflow` | Five skills: `dev-workflow`, the orchestrated workflow for code work from survey to merge; `spec-review`, a gate where a fresh reviewer asks of every spec item whether it is YAGNI, whether it pays for its code, and whether a simpler path exists; `tdd-testing`, the TDD testing philosophy and red-green vertical-slice loop without commit-splitting ceremony; `setup-repo`, which writes the engineering principles, testing rules, tracker conventions, GitHub or GitLab templates, and optional CI gates into a repository (`/dev-workflow:setup-repo` on Claude Code); and `loop-set`, which binds a session to a reusable loop file and, through a `PreToolUse` hook, denies edits, delegation, and commits until the session has read that file and invoked the skills it lists after each compaction (Claude Code only). Installing it on Claude Code installs the skills the workflow names |
 
 `dev-workflow` supports GitHub and GitLab repositories; each repository's `docs/agents/issue-tracker.md` names its forge and CLI (`gh` or `glab`).
 

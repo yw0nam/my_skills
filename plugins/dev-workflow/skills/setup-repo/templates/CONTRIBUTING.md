@@ -10,7 +10,7 @@ This is the single contributor guide. [`AGENTS.md`](AGENTS.md) carries the proje
   git worktree add {{fill: worktree path, e.g. ../<repo>-<name> or worktree/<name> (gitignored)}} -b <branch> main
   ```
 
-- New or changed behaviour ships its test in the same PR. Commit the failing test first as its own `test:` commit, then the implementation (`feat:` or `fix:`), then any `refactor:`. [`docs/agent-guide/testing.md`](docs/agent-guide/testing.md) holds the test rules.
+- New or changed behaviour ships its test in the same PR. Verify each test fails before writing the implementation that turns it green; tests and implementation land together in the `feat:` or `fix:` commit, with `refactor:` only for review findings. [`docs/agent-guide/testing.md`](docs/agent-guide/testing.md) holds the test rules.
 {{variant: test-guard gate}}
   The `test-guard` CI job fails a PR that adds more than 20 source lines and changes no test file. The `skip-tests` label bypasses it for a test-free change (rename, config-only, generated code).
 {{/variant}}
